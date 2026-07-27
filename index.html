@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Photos — CrossFit Hygie</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #171c24;
+    --panel-2: #1f2630;
+    --text: #e8ecf1;
+    --muted: #8b95a3;
+    --accent: #e63946;
+    --accent-2: #ff6b6b;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- Porte d'entrée ---------- */
+  #gate {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(230,57,70,.18), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(230,57,70,.10), transparent 60%),
+      var(--bg);
+  }
+  .gate-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--panel);
+    border: 1px solid #232b36;
+    border-radius: var(--radius);
+    padding: 36px 30px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .gate-logo {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .28em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .gate-card h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .gate-card p  { color: var(--muted); font-size: 14.5px; margin-bottom: 26px; }
+  .gate-card input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid #2b3440;
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 17px;
+    text-align: center;
+    letter-spacing: .12em;
+    outline: none;
+  }
+  .gate-card input:focus { border-color: var(--accent); }
+  .gate-card button {
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #c1121f);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .gate-card button:active { transform: scale(.98); }
+  .gate-remember {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 13.5px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .gate-remember input { width: auto; accent-color: var(--accent); }
+  #gate-error {
+    display: none;
+    margin-top: 14px;
+    color: var(--accent-2);
+    font-size: 14px;
+  }
+
+  /* ---------- Galerie ---------- */
+  #app { display: none; min-height: 100dvh; }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: rgba(14,17,22,.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #1d242e;
+  }
+  header .brand { font-weight: 800; letter-spacing: .18em; font-size: 13px; text-transform: uppercase; }
+  header .brand span { color: var(--accent); }
+  header .spacer { flex: 1; }
+  .hbtn {
+    background: var(--panel-2);
+    border: 1px solid #2b3440;
+    color: var(--text);
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  #back-btn { display: none; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 22px 18px 60px; }
+  .section-title { font-size: 22px; font-weight: 800; margin: 8px 0 4px; }
+  .section-sub   { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+  .album-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+  }
+  .album-card {
+    background: var(--panel);
+    border: 1px solid #232b36;
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .album-card:hover { transform: translateY(-3px); border-color: #3a4656; }
+  .album-cover {
+    aspect-ratio: 4 / 3;
+    background: var(--panel-2);
+    display: block;
+    width: 100%;
+    object-fit: cover;
+  }
+  .album-info { padding: 12px 14px 14px; }
+  .album-info h3 { font-size: 15.5px; font-weight: 700; }
+  .album-info p  { color: var(--muted); font-size: 13px; margin-top: 3px; }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .photo-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--panel-2);
+    cursor: pointer;
+  }
+  .photo-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .photo-cell img.loaded { opacity: 1; }
+
+  /* ---------- Visionneuse ---------- */
+  #lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(5,7,10,.96);
+    flex-direction: column;
+  }
+  #lightbox.open { display: flex; }
+  .lb-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .lb-actions { display: flex; gap: 10px; }
+  .lb-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 0 8px 16px;
+    position: relative;
+  }
+  .lb-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 6px;
+  }
+  .lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(23,28,36,.7);
+    border: 1px solid #2b3440;
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .lb-prev { left: 12px; }
+  .lb-next { right: 12px; }
+  #lb-spin {
+    position: absolute;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .loading { color: var(--muted); font-size: 14.5px; padding: 30px 0; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- Porte d'entrée -->
+<div id="gate">
+  <form class="gate-card" id="gate-form">
+    <div class="gate-logo">CrossFit Hygie</div>
+    <h1>Photos du box</h1>
+    <p>Entre le code d'accès communiqué par tes coachs pour voir les albums.</p>
+    <input id="code-input" type="password" placeholder="Code d'accès"
+           autocomplete="current-password" autofocus>
+    <button type="submit">Entrer</button>
+    <label class="gate-remember">
+      <input type="checkbox" id="remember"> Se souvenir de moi sur cet appareil
+    </label>
+    <div id="gate-error">Code incorrect, réessaie.</div>
+  </form>
+</div>
+
+<!-- Galerie -->
+<div id="app">
+  <header>
+    <button class="hbtn" id="back-btn">← Albums</button>
+    <div class="brand">CrossFit <span>Hygie</span> · Photos</div>
+    <div class="spacer"></div>
+    <button class="hbtn" id="logout-btn">Quitter</button>
+  </header>
+  <main>
+    <div id="albums-view">
+      <div class="section-title">Albums</div>
+      <div class="section-sub" id="albums-sub"></div>
+      <div class="album-grid" id="album-grid"></div>
+    </div>
+    <div id="album-view" style="display:none">
+      <div class="section-title" id="album-title"></div>
+      <div class="section-sub" id="album-sub"></div>
+      <div class="photo-grid" id="photo-grid"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Visionneuse -->
+<div id="lightbox">
+  <div class="lb-top">
+    <div id="lb-counter"></div>
+    <div class="lb-actions">
+      <button class="hbtn" id="lb-download">Télécharger</button>
+      <button class="hbtn" id="lb-close">Fermer ✕</button>
+    </div>
+  </div>
+  <div class="lb-stage">
+    <div id="lb-spin">Chargement…</div>
+    <img id="lb-img" alt="">
+    <button class="lb-nav lb-prev" id="lb-prev">‹</button>
+    <button class="lb-nav lb-next" id="lb-next">›</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let key = null;            // CryptoKey AES-GCM
+  let albums = [];
+  let current = null;        // album ouvert {slug, title, ..., photos}
+  let lbIndex = 0;
+  const fullCache = new Map();   // "slug/n" -> blob URL
+
+  // --- Crypto -------------------------------------------------------------
+  async function deriveKey(code, meta) {
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey("raw", enc.encode(code),
+      "PBKDF2", false, ["deriveKey"]);
+    const salt = Uint8Array.from(atob(meta.salt), c => c.charCodeAt(0));
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations: meta.iter, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  }
+  async function decryptBuf(buf) {
+    const b = new Uint8Array(buf);
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) },
+      key, b.slice(12));
+  }
+  async function fetchDecrypt(url) {
+    const r = await fetch(url, { cache: "force-cache" });
+    if (!r.ok) throw new Error(url + " → " + r.status);
+    return decryptBuf(await r.arrayBuffer());
+  }
+  async function fetchJson(url) {
+    return JSON.parse(new TextDecoder().decode(await fetchDecrypt(url)));
+  }
+  async function fetchImageURL(url) {
+    const data = await fetchDecrypt(url);
+    return URL.createObjectURL(new Blob([data], { type: "image/jpeg" }));
+  }
+
+  // --- Porte d'entrée -----------------------------------------------------
+  async function tryEnter(code, remember) {
+    const meta = await (await fetch("data/meta.json")).json();
+    key = await deriveKey(code, meta);
+    albums = await fetchJson("data/albums.json.enc"); // jette si code faux
+    if (remember) localStorage.setItem("hygie_photos_code", code);
+    sessionStorage.setItem("hygie_photos_code", code);
+    $("gate").style.display = "none";
+    $("app").style.display = "block";
+    renderAlbums();
+  }
+
+  $("gate-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    $("gate-error").style.display = "none";
+    try {
+      await tryEnter($("code-input").value.trim(), $("remember").checked);
+    } catch {
+      key = null;
+      $("gate-error").style.display = "block";
+    }
+  });
+
+  $("logout-btn").addEventListener("click", () => {
+    localStorage.removeItem("hygie_photos_code");
+    sessionStorage.removeItem("hygie_photos_code");
+    location.reload();
+  });
+
+  // --- Albums -------------------------------------------------------------
+  function fmtDate(d) {
+    if (!d) return "";
+    try {
+      return new Date(d + "T12:00:00").toLocaleDateString("fr-FR",
+        { day: "numeric", month: "long", year: "numeric" });
+    } catch { return d; }
+  }
+
+  async function renderAlbums() {
+    $("albums-view").style.display = "";
+    $("album-view").style.display = "none";
+    $("back-btn").style.display = "none";
+    const total = albums.reduce((s, a) => s + a.count, 0);
+    $("albums-sub").textContent = albums.length
+      ? `${albums.length} album${albums.length > 1 ? "s" : ""} · ${total} photos`
+      : "Aucun album pour le moment — reviens bientôt !";
+    const grid = $("album-grid");
+    grid.innerHTML = "";
+    for (const a of albums) {
+      const card = document.createElement("div");
+      card.className = "album-card";
+      card.innerHTML = `<img class="album-cover" alt="">
+        <div class="album-info"><h3></h3><p></p></div>`;
+      card.querySelector("h3").textContent = a.title;
+      card.querySelector("p").textContent =
+        [fmtDate(a.date), a.count + " photos"].filter(Boolean).join(" · ");
+      card.addEventListener("click", () => openAlbum(a));
+      grid.appendChild(card);
+      fetchImageURL(`albums/${a.slug}/thumb/001.enc`)
+        .then(u => card.querySelector("img").src = u).catch(() => {});
+    }
+  }
+
+  // --- Album ouvert -------------------------------------------------------
+  async function openAlbum(a) {
+    const manifest = await fetchJson(`albums/${a.slug}/manifest.json.enc`);
+    current = { ...a, photos: manifest.photos };
+    $("albums-view").style.display = "none";
+    $("album-view").style.display = "";
+    $("back-btn").style.display = "inline-block";
+    $("album-title").textContent = a.title;
+    $("album-sub").textContent =
+      [fmtDate(a.date), a.count + " photos"].filter(Boolean).join(" · ");
+    const grid = $("photo-grid");
+    grid.innerHTML = "";
+
+    const observer = new IntersectionObserver(entries => {
+      for (const en of entries) {
+        if (!en.isIntersecting) continue;
+        observer.unobserve(en.target);
+        const img = en.target.querySelector("img");
+        fetchImageURL(`albums/${a.slug}/thumb/${en.target.dataset.n}.enc`)
+          .then(u => { img.src = u; img.classList.add("loaded"); })
+          .catch(() => {});
+      }
+    }, { rootMargin: "300px" });
+
+    current.photos.forEach((p, i) => {
+      const cell = document.createElement("div");
+      cell.className = "photo-cell";
+      cell.dataset.n = p.n;
+      cell.innerHTML = `<img alt="">`;
+      cell.addEventListener("click", () => openLightbox(i));
+      grid.appendChild(cell);
+      observer.observe(cell);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  $("back-btn").addEventListener("click", () => { current = null; renderAlbums(); });
+
+  // --- Visionneuse --------------------------------------------------------
+  async function showFull(i) {
+    lbIndex = i;
+    const p = current.photos[i];
+    $("lb-counter").textContent = `${i + 1} / ${current.photos.length}`;
+    const img = $("lb-img");
+    img.style.display = "none";
+    $("lb-spin").style.display = "";
+    const cacheKey = `${current.slug}/${p.n}`;
+    if (!fullCache.has(cacheKey)) {
+      fullCache.set(cacheKey,
+        await fetchImageURL(`albums/${current.slug}/full/${p.n}.enc`));
+    }
+    img.src = fullCache.get(cacheKey);
+    img.style.display = "";
+    $("lb-spin").style.display = "none";
+  }
+  function openLightbox(i) {
+    $("lightbox").classList.add("open");
+    document.body.style.overflow = "hidden";
+    showFull(i).catch(() => {});
+  }
+  function closeLightbox() {
+    $("lightbox").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+  const step = d => showFull((lbIndex + d + current.photos.length) % current.photos.length);
+  $("lb-close").addEventListener("click", closeLightbox);
+  $("lb-prev").addEventListener("click", () => step(-1));
+  $("lb-next").addEventListener("click", () => step(1));
+  $("lb-download").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = $("lb-img").src;
+    a.download = `hygie-${current.slug}-${current.photos[lbIndex].n}.jpg`;
+    a.click();
+  });
+  document.addEventListener("keydown", e => {
+    if (!$("lightbox").classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+  // Balayage tactile
+  let touchX = null;
+  $("lightbox").addEventListener("touchstart", e => touchX = e.touches[0].clientX);
+  $("lightbox").addEventListener("touchend", e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) step(dx > 0 ? -1 : 1);
+    touchX = null;
+  });
+
+  // --- Reconnexion automatique -------------------------------------------
+  const saved = sessionStorage.getItem("hygie_photos_code")
+             || localStorage.getItem("hygie_photos_code");
+  if (saved) tryEnter(saved, false).catch(() => {});
+})();
+</script>
+</body>
+</html>
