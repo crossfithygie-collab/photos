@@ -320,13 +320,14 @@
     return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) },
       key, b.slice(12));
   }
-  async function fetchDecrypt(url) {
-    const r = await fetch(url, { cache: "force-cache" });
+  async function fetchDecrypt(url, cacheMode) {
+    const r = await fetch(url, { cache: cacheMode || "force-cache" });
     if (!r.ok) throw new Error(url + " → " + r.status);
     return decryptBuf(await r.arrayBuffer());
   }
+  // Les index changent quand on publie un album : toujours revalider.
   async function fetchJson(url) {
-    return JSON.parse(new TextDecoder().decode(await fetchDecrypt(url)));
+    return JSON.parse(new TextDecoder().decode(await fetchDecrypt(url, "no-cache")));
   }
   async function fetchImageURL(url) {
     const data = await fetchDecrypt(url);
