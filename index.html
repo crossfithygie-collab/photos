@@ -392,7 +392,7 @@
         [fmtDate(a.date), a.count + " photos"].filter(Boolean).join(" · ");
       card.addEventListener("click", () => openAlbum(a));
       grid.appendChild(card);
-      fetchImageURL(`albums/${a.slug}/thumb/001.enc`)
+      fetchImageURL(`albums/${a.slug}/thumb/${a.cover || "001"}.enc`)
         .then(u => card.querySelector("img").src = u).catch(() => {});
     }
   }

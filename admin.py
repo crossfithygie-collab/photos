@@ -27,6 +27,11 @@ import unicodedata
 from pathlib import Path
 
 from PIL import Image, ImageOps
+try:
+    from pillow_heif import register_heif_opener  # photos iPhone (.heic)
+    register_heif_opener()
+except ImportError:
+    pass
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
@@ -107,10 +112,23 @@ def resize_jpeg(img, max_side, quality):
     return buf.getvalue(), img.size
 
 
+def capture_time(path):
+    """Date de prise de vue EXIF, sinon date de modification du fichier."""
+    try:
+        exif = Image.open(path).getexif()
+        dt = exif.get(36867) or exif.get(306)  # DateTimeOriginal, sinon DateTime
+        if dt:
+            return str(dt)
+    except Exception:
+        pass
+    return "~" + str(path.stat().st_mtime)
+
+
 def cmd_add(args):
     src = Path(args.source).expanduser()
-    files = sorted(p for p in src.iterdir()
-                   if p.suffix.lower() in IMG_EXT and not p.name.startswith("."))
+    files = sorted((p for p in src.iterdir()
+                    if p.suffix.lower() in IMG_EXT and not p.name.startswith(".")),
+                   key=lambda p: (capture_time(p), p.name))
     if not files:
         sys.exit(f"Aucune photo trouvée dans {src}")
 
@@ -128,6 +146,9 @@ def cmd_add(args):
     full_dir.mkdir(parents=True)
     thumb_dir.mkdir(parents=True)
 
+    # Préfixe aléatoire par version d'album : si on remplace un album (même
+    # slug), les URLs changent et les caches navigateur ne servent rien de périmé.
+    ver = secrets.token_hex(3)
     photos = []
     for i, path in enumerate(files, 1):
         try:
@@ -137,7 +158,7 @@ def cmd_add(args):
             continue
         full, _ = resize_jpeg(img, FULL_MAX, FULL_Q)
         thumb, (tw, th) = resize_jpeg(Image.open(path), THUMB_MAX, THUMB_Q)
-        name = f"{i:03d}"
+        name = f"{ver}-{i:03d}"
         (full_dir / f"{name}.enc").write_bytes(encrypt(key, full))
         (thumb_dir / f"{name}.enc").write_bytes(encrypt(key, thumb))
         photos.append({"n": name, "w": tw, "h": th})
@@ -148,7 +169,7 @@ def cmd_add(args):
         encrypt(key, json.dumps(manifest).encode()))
 
     index.append({"slug": slug, "title": args.title, "date": args.date or "",
-                  "count": len(photos)})
+                  "count": len(photos), "cover": photos[0]["n"] if photos else ""})
     index.sort(key=lambda a: a.get("date", ""), reverse=True)
     write_index(key, index)
     print(f"\nAlbum « {args.title} » ajouté : {len(photos)} photos ({slug}/).")
